@@ -22,6 +22,8 @@ import {
 } from "./swap/index";
 import {
   buildDivestTx,
+  buildCollectFeesTx,
+  previewFeeSettlement,
   buildInvestTx,
   quoteDivest,
   quoteInvest,
@@ -62,6 +64,8 @@ export interface TTSwapClient {
   buildInvestTx: (params: BuildInvestTxParams) => ReturnType<typeof buildInvestTx>;
   quoteDivest: (params: QuoteDivestParams) => ReturnType<typeof quoteDivest>;
   buildDivestTx: (params: BuildDivestTxParams) => ReturnType<typeof buildDivestTx>;
+  buildCollectFeesTx: (params: Parameters<typeof buildCollectFeesTx>[1]) => ReturnType<typeof buildCollectFeesTx>;
+  previewFeeSettlement: (params: Parameters<typeof previewFeeSettlement>[2]) => ReturnType<typeof previewFeeSettlement>;
   readPendingProofFees: (asset: AssetSpec, proofKey: bigint, blockNumber?: bigint) => Promise<bigint>;
   readBalance: (asset: AssetSpec, owner: Address, blockNumber?: bigint) => Promise<bigint>;
   readAllowance: (asset: AssetSpec, owner: Address, spender?: Address, blockNumber?: bigint) => Promise<bigint>;
@@ -100,6 +104,8 @@ export function createTTSwapClient(config: TTSwapClientConfig): TTSwapClient {
     buildInvestTx: (params: BuildInvestTxParams) => buildInvestTx(contracts, params),
     quoteDivest: (params: QuoteDivestParams) => quoteDivest(publicClient, contracts, params),
     buildDivestTx: (params: BuildDivestTxParams) => buildDivestTx(contracts, params),
+    buildCollectFeesTx: params => buildCollectFeesTx(contracts, params),
+    previewFeeSettlement: params => previewFeeSettlement(publicClient, contracts, params),
     readPendingProofFees: (asset: AssetSpec, proofKey: bigint, blockNumber?: bigint) =>
       readPendingProofFees(publicClient, contracts, asset, proofKey, blockNumber),
 

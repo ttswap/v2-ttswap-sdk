@@ -207,3 +207,9 @@ npm test
 ## License
 
 [MIT](LICENSE)
+
+### Withdrawals and fee settlement
+
+Pass `portal` per call to `buildDivestTx` or `buildCollectFeesTx`. Omission encodes the zero address and directs the portal share to the platform. The new Gateway rejects legacy withdrawal selectors and compact frames.
+
+Partial exits reserve fees. Full exits and explicit claims split fees at settlement and credit LPs with ERC-6909 receipts. Use `previewFeeSettlement` for `grossN`, `lpReceipts` and `settles`. An omitted or zero `burnShare` previews a claim. Claims through Gateway require the proof owner to approve Gateway as a Market operator.

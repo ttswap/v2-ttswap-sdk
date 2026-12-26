@@ -207,3 +207,9 @@ npm test
 ## 许可证
 
 [MIT](LICENSE)
+
+### 撤资与手续费结算
+
+`buildDivestTx` 和 `buildCollectFeesTx` 可逐笔指定 `portal`，省略时编码零地址，门户份额归平台。新 Gateway 不接受旧撤资签名或旧长度的紧凑交易。
+
+部分撤资仅暂存手续费。全部撤资或主动领取时按结算时配置分佣，做市者收益计入 ERC-6909 收据。用 `previewFeeSettlement` 查询分佣前金额 `grossN`、预计做市者收据 `lpReceipts` 与是否结算 `settles`。省略 `burnShare` 或传零表示预览主动领取。领取交易需由凭证所有者发起并授权 Gateway 为 Market 操作员。

@@ -89,6 +89,7 @@ export function allocateFee(
   config: CommissionConfig,
   profit: bigint,
   hasReferral: boolean,
+  hasPortal = true,
 ): AllocatedFeeShares {
   if (profit <= 0n) {
     return { lpShare: 0n, opShare: 0n, gateShare: 0n, referShare: 0n, platformShare: 0n };
@@ -104,17 +105,17 @@ export function allocateFee(
     return {
       lpShare: liquidFee + custFee,
       opShare: opFee,
-      gateShare: gateFee,
+      gateShare: hasPortal ? gateFee : 0n,
       referShare: referFee,
-      platformShare: platformFee,
+      platformShare: platformFee + (hasPortal ? 0n : gateFee),
     };
   }
   return {
     lpShare: liquidFee,
     opShare: opFee,
-    gateShare: gateFee + referFee,
+    gateShare: hasPortal ? gateFee + referFee : 0n,
     referShare: 0n,
-    platformShare: platformFee + custFee,
+    platformShare: platformFee + custFee + (hasPortal ? 0n : gateFee + referFee),
   };
 }
 

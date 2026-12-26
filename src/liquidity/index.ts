@@ -234,6 +234,8 @@ export async function quoteDivest(
 }
 
 export interface BuildDivestTxParams {
+  /** Omit to direct the portal share to the platform. */
+  portal?: Address;
   asset: AssetSpec;
   floor: number;
   ceiling: number;
@@ -256,6 +258,7 @@ export function buildDivestTx(
   if (!isConfiguredAddress(contracts.gateway)) {
     throw new TTSwapError("INVALID_CONFIG", "gateway address is not configured");
   }
+  const portal = params.portal ?? zeroAddress;
   const preferCompact = params.preferCompact ?? true;
 
   if (params.isDebt) {
@@ -263,7 +266,7 @@ export function buildDivestTx(
     if (preferCompact && !params.useReceipt6909) {
       const compactAddr = compactTokenAddress(params.asset);
       const compactData = compactAddr
-        ? encodeCompactDivestDebt(compactAddr, params.floor, params.ceiling, params.burnShare, params.minQuantity, maxDebt, params.deadline)
+        ? encodeCompactDivestDebt(compactAddr, params.floor, params.ceiling, params.burnShare, params.minQuantity, maxDebt, params.deadline, portal)
         : null;
       if (compactData) return { to: contracts.gateway, data: compactData, value: 0n };
     }
@@ -272,7 +275,7 @@ export function buildDivestTx(
       data: encodeFunctionData({
         abi: gatewayAbi,
         functionName: params.useReceipt6909 ? "divest6909Debt" : "divestDebt",
-        args: [assetGoodId(params.asset), params.floor, params.ceiling, params.burnShare, params.minQuantity, maxDebt, params.deadline],
+        args: [assetGoodId(params.asset), params.floor, params.ceiling, params.burnShare, params.minQuantity, maxDebt, params.deadline, portal],
       }),
       value: 0n,
     };
@@ -283,7 +286,7 @@ export function buildDivestTx(
     if (preferCompact) {
       const compactAddr = compactTokenAddress(params.asset);
       const compactData = compactAddr
-        ? encodeCompactDivest(compactAddr, params.floor, params.ceiling, params.burnShare, params.minQuantity, minVal, params.deadline, true)
+        ? encodeCompactDivest(compactAddr, params.floor, params.ceiling, params.burnShare, params.minQuantity, minVal, params.deadline, true, portal)
         : null;
       if (compactData) return { to: contracts.gateway, data: compactData, value: 0n };
     }
@@ -292,7 +295,7 @@ export function buildDivestTx(
       data: encodeFunctionData({
         abi: gatewayAbi,
         functionName: "divest6909",
-        args: [assetGoodId(params.asset), params.floor, params.ceiling, params.burnShare, params.minQuantity, minVal, params.deadline],
+        args: [assetGoodId(params.asset), params.floor, params.ceiling, params.burnShare, params.minQuantity, minVal, params.deadline, portal],
       }),
       value: 0n,
     };
@@ -303,7 +306,7 @@ export function buildDivestTx(
   if (preferCompact && !params.receiveAsset) {
     const compactAddr = compactTokenAddress(params.asset);
     const compactData = compactAddr
-      ? encodeCompactDivest(compactAddr, params.floor, params.ceiling, params.burnShare, params.minQuantity, minReceive, params.deadline, false)
+      ? encodeCompactDivest(compactAddr, params.floor, params.ceiling, params.burnShare, params.minQuantity, minReceive, params.deadline, false, portal)
       : null;
     if (compactData) return { to: contracts.gateway, data: compactData, value: 0n };
   }
@@ -322,6 +325,7 @@ export function buildDivestTx(
         receiveGoodId,
         minReceive,
         params.deadline,
+        portal,
       ],
     }),
     value: 0n,
@@ -345,4 +349,38 @@ export async function readPendingProofFees(
     args: [assetGoodId(asset), proofKey],
     blockNumber,
   });
+}
+
+export interface FeeSettlementParams {
+  asset: AssetSpec;
+  proofKey: bigint;
+}
+
+export function buildCollectFeesTx(
+  contracts: Pick<ContractAddresses, "gateway">,
+  params: FeeSettlementParams & { portal?: Address },
+): PreparedTransaction {
+  if (!isConfiguredAddress(contracts.gateway)) throw new TTSwapError("INVALID_CONFIG", "gateway address is not configured");
+  return {
+    to: contracts.gateway,
+    data: encodeFunctionData({
+      abi: gatewayAbi, functionName: "collectFees",
+      args: [assetGoodId(params.asset), params.proofKey, params.portal ?? zeroAddress],
+    }),
+    value: 0n,
+  };
+}
+
+export async function previewFeeSettlement(
+  client: PublicClient,
+  contracts: Pick<ContractAddresses, "previewer">,
+  params: FeeSettlementParams & { burnShare?: bigint; blockNumber?: bigint },
+) {
+  if (!isConfiguredAddress(contracts.previewer)) throw new TTSwapError("INVALID_CONFIG", "previewer address is not configured");
+  const [grossN, lpReceipts, settles] = await client.readContract({
+    address: contracts.previewer, abi: previewerAbi, functionName: "previewFeeSettlement",
+    args: [assetGoodId(params.asset), params.proofKey, params.burnShare ?? 0n],
+    blockNumber: params.blockNumber,
+  });
+  return { grossN, lpReceipts, settles };
 }

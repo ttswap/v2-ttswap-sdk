@@ -136,7 +136,7 @@ test("liquidity: buildInvestTx and buildDivestTx produce valid transactions", ()
     deadline: 1800000000n,
   });
   assert.equal(divestTx.to, SEPOLIA_CONTRACTS.gateway);
-  assert.equal(size(divestTx.data), 63);
+  assert.equal(size(divestTx.data), 83);
 });
 
 test("data: createIndexerClient & createOpenpriceClient use custom fetchFn cleanly", async () => {
@@ -156,4 +156,46 @@ test("data: createIndexerClient & createOpenpriceClient use custom fetchFn clean
 
   const client = createTTSwapClient({ chainId: 11155111, assetsDomain: "tt-swap.com" });
   assert.equal(client.contracts.gateway, SEPOLIA_CONTRACTS.gateway);
+});
+
+test("portal recipient survives every divest route and claim defaults to platform", async () => {
+  const { decodeFunctionData, zeroAddress } = await import("viem");
+  const { gatewayAbi } = await import("../dist/core/index.js");
+  const { buildCollectFeesTx, previewFeeSettlement } = await import("../dist/liquidity/index.js");
+  const portal = "0x1111111111111111111111111111111111111111";
+  const decode = tx => decodeFunctionData({ abi: gatewayAbi, data: tx.data });
+  for (const isDebt of [true,false]) for (const useReceipt6909 of [true,false]) {
+    const decoded = decode(buildDivestTx(SEPOLIA_CONTRACTS, {
+      asset: WBTC, floor: 0, ceiling: 256, burnShare: 1n, minQuantity: 0n, deadline: 9n,
+      portal, isDebt, useReceipt6909, preferCompact:false,
+    }));
+    assert.equal(decoded.functionName, "divest"+(useReceipt6909?"6909":"")+(isDebt?"Debt":""));
+    assert.equal(decoded.args.at(-1), portal);
+  }
+  const params = { asset: WBTC, proofKey: 10n };
+  assert.equal(decode(buildCollectFeesTx(SEPOLIA_CONTRACTS, params)).args[2], zeroAddress);
+  assert.equal(decode(buildCollectFeesTx(SEPOLIA_CONTRACTS, {...params,portal})).args[2], portal);
+  assert.equal(allocateFee(DEFAULT_COMMISSION,1000n,false,false).platformShare,280n);
+  const result = await previewFeeSettlement({readContract: async call => {
+    assert.equal(call.args[2],0n);
+    return [1000n,700n,true];
+  }},SEPOLIA_CONTRACTS,params);
+  assert.deepEqual(result,{grossN:1000n,lpReceipts:700n,settles:true});
+});
+
+test("compact withdrawals include the mandatory 20-byte portal suffix", async () => {
+  const { encodeCompactDivest, encodeCompactDivestDebt, encodeCompactDivestAndRepay } =
+    await import("../dist/core/index.js");
+  const portal = "0x1234567890123456789012345678901234567890";
+  const args = [SEPOLIA_CONTRACTS.gateway, 0, 256, 1n, 0n, 0n, 9n];
+  for (const [data, bytes] of [
+    [encodeCompactDivest(...args, false, portal), 83],
+    [encodeCompactDivest(...args, true, portal), 83],
+    [encodeCompactDivestDebt(...args, portal), 83],
+    [encodeCompactDivestAndRepay(...args, 10n, portal), 99],
+  ]) {
+    assert.equal(data.length, 2 + bytes * 2);
+    assert.equal(data.slice(-40), portal.slice(2));
+  }
+  assert.equal(encodeCompactDivest(...args).slice(-40), "0".repeat(40));
 });

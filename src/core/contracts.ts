@@ -103,11 +103,12 @@ export const gatewayAbi = parseAbi([
   "function invest6909(uint256 id,int24 floor,int24 ceiling,uint256 quantityMax,uint64 valueMax,uint64 minShare,uint256 deadline) returns (uint256 proofKey,uint64 shareV,uint256 quantityUsed,uint64 valueUsed)",
   "function investDebt(uint256 id,int24 floor,int24 ceiling,uint256 quantityMax,uint64 minShare,uint256 deadline) payable returns (uint256 proofKey,uint64 shareV,uint256 quantityUsed)",
   "function invest6909Debt(uint256 id,int24 floor,int24 ceiling,uint256 quantityMax,uint64 minShare,uint256 deadline) returns (uint256 proofKey,uint64 shareV,uint256 quantityUsed)",
-  "function divest(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint256 receiveGoodId,uint256 minReceiveAmount,uint256 deadline) returns (uint256 remainingQ,uint64 remainingV,uint256 convertedOut)",
-  "function divest6909(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint64 minValue,uint256 deadline) returns (uint256 remainingQ,uint64 remainingV)",
-  "function divestDebt(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint64 maxDebt,uint256 deadline) returns (uint256 remainingQ,uint64 debt)",
-  "function divest6909Debt(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint64 maxDebt,uint256 deadline) returns (uint256 remainingQ,uint64 debt)",
-  "function divestAndRepay(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 sellQuantity,uint256 minNetQuantity,int64 minNetValue,uint256 deadline) returns (uint256 netQuantity,uint64 debt,uint64 valueRaised)",
+  "function divest(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint256 receiveGoodId,uint256 minReceiveAmount,uint256 deadline,address portal) returns (uint256 remainingQ,uint64 remainingV,uint256 convertedOut)",
+  "function divest6909(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint64 minValue,uint256 deadline,address portal) returns (uint256 remainingQ,uint64 remainingV)",
+  "function divestDebt(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint64 maxDebt,uint256 deadline,address portal) returns (uint256 remainingQ,uint64 debt)",
+  "function divest6909Debt(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 minQuantity,uint64 maxDebt,uint256 deadline,address portal) returns (uint256 remainingQ,uint64 debt)",
+  "function divestAndRepay(uint256 id,int24 floor,int24 ceiling,uint64 burn,uint256 sellQuantity,uint256 minNetQuantity,int64 minNetValue,uint256 deadline,address portal) returns (uint256 netQuantity,uint64 debt,uint64 valueRaised)",
+  "function collectFees(uint256 id,uint256 proofKey,address portal) returns (uint64)",
   "function deposit6909(uint256 id,uint256 amount) payable",
   "function withdraw6909(uint256 id,uint256 amount) payable",
 ]);
@@ -120,6 +121,7 @@ export const previewerAbi = parseAbi([
   "function _previewSwapExactOutput(uint256 tokenInId,uint256 tokenOutId,uint256 amountOut,uint32 maxCross,uint256 tradeInfo,address trader) view returns(uint256 amountIn,uint256 feeIn,uint256 feeOut,uint16 feeRateIn,uint16 feeRateOut,int256 tokeninhookFee,int256 tokenouthookFee,uint256 gasEstimate)",
   "function previewInvest(uint256 id,int24 floor,int24 ceiling,uint256 quantityMax,uint256 budgetGoodId,uint256 budgetAmount,bool isDebt,address trader) view returns((bool valid,uint64 shareV,uint256 quantityUsed,uint64 valueUsed,uint64 valueSurplus,uint64 budgetValueOut,uint256 budgetFeeQ))",
   "function previewDivest(uint256 id,uint256 proofKey,uint64 burnShare,uint256 receiveGoodId,address trader) view returns ((bool valid,bool isDebt,uint256 tokenOut,uint256 tokenFeeQ,uint64 valueOut,uint256 convertedOut,uint256 convertFeeQ))",
+  "function previewFeeSettlement(uint256 id,uint256 proofKey,uint64 burnShare) view returns (uint64 grossN,uint256 lpReceipts,bool settles)",
   "function previewProofFees(uint256 id,uint256 proofKey) view returns (uint64 pendingFee)",
 ]);
 

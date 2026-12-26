@@ -185,6 +185,7 @@ export function encodeCompactDivest(
   minValue: bigint,
   deadline: bigint,
   useReceipt6909 = false,
+  portal: Address = zeroAddress,
 ): Hex | null {
   if (
     !fitsInt24(floor) ||
@@ -198,7 +199,7 @@ export function encodeCompactDivest(
     return null;
   }
   return encodePacked(
-    ["uint8", "address", "int24", "int24", "uint64", "uint128", "uint64", "uint32"],
+    ["uint8", "address", "int24", "int24", "uint64", "uint128", "uint64", "uint32", "address"],
     [
       useReceipt6909 ? GATEWAY_OP.DIVEST_6909 : GATEWAY_OP.DIVEST,
       token,
@@ -208,6 +209,7 @@ export function encodeCompactDivest(
       minQuantity,
       minValue,
       Number(deadline),
+      portal,
     ],
   );
 }
@@ -220,6 +222,7 @@ export function encodeCompactDivestDebt(
   minQuantity: bigint,
   maxDebt: bigint,
   deadline: bigint,
+  portal: Address = zeroAddress,
 ): Hex | null {
   if (
     !fitsInt24(floor) ||
@@ -233,8 +236,8 @@ export function encodeCompactDivestDebt(
     return null;
   }
   return encodePacked(
-    ["uint8", "address", "int24", "int24", "uint64", "uint128", "uint64", "uint32"],
-    [GATEWAY_OP.DIVEST_DEBT, token, floor, ceiling, burn, minQuantity, maxDebt, Number(deadline)],
+    ["uint8", "address", "int24", "int24", "uint64", "uint128", "uint64", "uint32", "address"],
+    [GATEWAY_OP.DIVEST_DEBT, token, floor, ceiling, burn, minQuantity, maxDebt, Number(deadline), portal],
   );
 }
 
@@ -247,6 +250,7 @@ export function encodeCompactDivestAndRepay(
   minNetQuantity: bigint,
   minNetValue: bigint,
   deadline: bigint,
+  portal: Address = zeroAddress,
 ): Hex | null {
   if (
     !fitsInt24(floor) ||
@@ -261,7 +265,7 @@ export function encodeCompactDivestAndRepay(
     return null;
   }
   return encodePacked(
-    ["uint8", "address", "int24", "int24", "uint64", "uint128", "uint128", "int64", "uint32"],
+    ["uint8", "address", "int24", "int24", "uint64", "uint128", "uint128", "int64", "uint32", "address"],
     [
       GATEWAY_OP.DIVEST_REPAY,
       token,
@@ -272,6 +276,7 @@ export function encodeCompactDivestAndRepay(
       minNetQuantity,
       minNetValue,
       Number(deadline),
+      portal,
     ],
   );
 }
